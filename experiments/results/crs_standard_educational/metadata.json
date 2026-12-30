@@ -1,0 +1,31 @@
+{
+  "experiment_id": "crs_standard_educational",
+  "description": "Standard reproducible educational experiment covering RQ1 (error weight), RQ2 (CRC bursts), RQ3 (payload length), RQ4 (redundancy vs reliability), RQ5 (BSC vs Gilbert-Elliott), RQ7 (Hamming miscorrection), RQ8 (SECDED), and RQ10 (theory vs measurement).",
+  "schema_version": "1.0",
+  "software_version": "1.0.0-rc1",
+  "git_commit": "1f21b817821fedba83b81934f5d5885299ffd515",
+  "python_version": "3.13.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "dependencies": {
+    "flask": "3.1.3",
+    "numpy": "2.6.0",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scapy": "2.8.0"
+  },
+  "master_seed": 202612,
+  "seed_derivation_policy": "SHA-256 over (master_seed, stream_role, parameters, trial_index); order-independent.",
+  "comparison_regime": "regime_b_complete_codeword",
+  "total_trials_executed": 32000,
+  "wall_elapsed_s": 3.2249,
+  "executed_utc": "2026-12-30T17:18:14.106597+00:00",
+  "status": "COMPLETED",
+  "metric_definitions": {
+    "detection_rate_given_corruption": "corrupted_error_indicated / corrupted_frames (None if corrupted_frames == 0)",
+    "undetected_frame_corruption_rate": "undetected_frame_corruptions / corrupted_frames",
+    "false_alarm_rate_given_clean": "false_alarms / clean_frames",
+    "payload_recovery_rate": "correct_payload_recoveries / trials",
+    "residual_payload_corruption_rate": "undetected_payload_corruptions / trials",
+    "zero_miss_95_upper_bound": "1 - 0.05^(1/N) for independent Bernoulli trials when 0 misses observed"
+  }
+}

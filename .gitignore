@@ -1,0 +1,37 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.env
+.venv/
+env/
+venv/
+ENV/
+
+# IDE & editor private configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS artifacts
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Local runtime state & temporary user uploads (never commit personal captures)
+runtime/
+uploads/*
+!uploads/.gitkeep
+*.tmp
+
+# Large regenerable raw trial dumps and transient smoke outputs
+experiments/results/*/raw_trials.csv
+experiments/results/crs_smoke_test/
+experiments/results/web_*/
+
+/simulation_history.json

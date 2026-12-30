@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "communication-reliability-simulator"
+version = "1.0.0-rc1"
+description = "Experimental software framework for error-control codes, stochastic channels, Stop-and-Wait ARQ, offline packet checksum auditing, and cryptographic integrity comparison."
+readme = "README.md"
+requires-python = ">=3.12"
+# Licensing intentionally omitted pending review by all original team contributors
+# and assessment of Scapy (GPL-2.0-only) licensing compatibility.
+authors = [
+    { name = "Divyansh Mani" },
+    { name = "Arjun Gorey" },
+    { name = "Purva Deshmukh" },
+    { name = "Abhisht Goutam" },
+]
+dependencies = [
+    "Flask==3.1.3",
+    "numpy==2.6.0",
+    "pandas==3.1.2",
+    "matplotlib==3.11.2",
+    "scapy==2.8.0",
+]
+
+[project.scripts]
+crs = "main:main"

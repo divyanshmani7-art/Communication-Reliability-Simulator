@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "crs_standard_educational",
+  "description": "Standard reproducible educational experiment covering RQ1 (error weight), RQ2 (CRC bursts), RQ3 (payload length), RQ4 (redundancy vs reliability), RQ5 (BSC vs Gilbert-Elliott), RQ7 (Hamming miscorrection), RQ8 (SECDED), and RQ10 (theory vs measurement).",
+  "research_questions": [
+    "RQ1",
+    "RQ2",
+    "RQ3",
+    "RQ4",
+    "RQ5",
+    "RQ7",
+    "RQ8",
+    "RQ10"
+  ],
+  "comparison_regime": "regime_b_complete_codeword",
+  "payload_policy": "uniform_random",
+  "payload_lengths": [
+    32,
+    128
+  ],
+  "trials": 200,
+  "master_seed": 202612,
+  "output_dir": "experiments/results/crs_standard_educational",
+  "algorithms": [
+    {
+      "id": "vrc",
+      "params": {
+        "mode": "even"
+      }
+    },
+    {
+      "id": "lrc",
+      "params": {
+        "block_size": 8
+      }
+    },
+    {
+      "id": "two_dim_parity",
+      "params": {
+        "col_size": 8,
+        "correction_mode": false
+      }
+    },
+    {
+      "id": "internet_checksum",
+      "params": {
+        "word_size": 16
+      }
+    },
+    {
+      "id": "crc_edu",
+      "params": {
+        "generator": "100000111"
+      }
+    },
+    {
+      "id": "crc_std",
+      "params": {
+        "preset": "CRC-16/IBM-3740",
+        "implementation": "table"
+      }
+    },
+    {
+      "id": "hamming74",
+      "params": {}
+    },
+    {
+      "id": "secded",
+      "params": {}
+    }
+  ],
+  "channels": [
+    {
+      "type": "clean",
+      "params": {}
+    },
+    {
+      "type": "fixed_count",
+      "params": {
+        "count": 1
+      }
+    },
+    {
+      "type": "fixed_count",
+      "params": {
+        "count": 2
+      }
+    },
+    {
+      "type": "fixed_count",
+      "params": {
+        "count": 3
+      }
+    },
+    {
+      "type": "fixed_count",
+      "params": {
+        "count": 4
+      }
+    },
+    {
+      "type": "stochastic_burst",
+      "params": {
+        "burst_length": 4,
+        "interior_prob": 0.5
+      }
+    },
+    {
+      "type": "stochastic_burst",
+      "params": {
+        "burst_length": 8,
+        "interior_prob": 0.5
+      }
+    },
+    {
+      "type": "stochastic_burst",
+      "params": {
+        "burst_length": 16,
+        "interior_prob": 0.5
+      }
+    },
+    {
+      "type": "bsc",
+      "params": {
+        "p": 0.01
+      }
+    },
+    {
+      "type": "gilbert_elliott",
+      "params": {
+        "alpha": 0.05,
+        "beta": 0.3,
+        "p_good": 0.001,
+        "p_bad": 0.2,
+        "persist_state": true
+      }
+    }
+  ]
+}

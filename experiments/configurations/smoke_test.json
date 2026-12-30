@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "crs_smoke_test",
+  "description": "Fast smoke-test configuration validating all core algorithms, channels, and statistical exports.",
+  "research_questions": ["RQ1", "RQ7", "RQ8", "RQ10"],
+  "comparison_regime": "regime_b_complete_codeword",
+  "payload_policy": "uniform_random",
+  "payload_lengths": [32],
+  "trials": 25,
+  "master_seed": 202601,
+  "output_dir": "experiments/results/crs_smoke_test",
+  "algorithms": [
+    {"id": "vrc", "params": {"mode": "even"}},
+    {"id": "lrc", "params": {"block_size": 8}},
+    {"id": "two_dim_parity", "params": {"col_size": 8, "correction_mode": false}},
+    {"id": "internet_checksum", "params": {"word_size": 16}},
+    {"id": "crc_edu", "params": {"generator": "100000111"}},
+    {"id": "crc_std", "params": {"preset": "CRC-32/ISO-HDLC", "implementation": "table"}},
+    {"id": "hamming74", "params": {}},
+    {"id": "secded", "params": {}}
+  ],
+  "channels": [
+    {"type": "clean", "params": {}},
+    {"type": "fixed_count", "params": {"count": 1}},
+    {"type": "fixed_count", "params": {"count": 2}},
+    {"type": "bsc", "params": {"p": 0.02}}
+  ]
+}

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Reliability Simulator (CRS) v1.0.0</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="crs-shell">
+    <!-- Persistent Left Sidebar -->
+    <aside class="crs-sidebar">
+        <div class="crs-brand">
+            <div class="brand-badge">CRS</div>
+            <div>
+                <div class="brand-title">Communication Reliability Simulator</div>
+                <div class="brand-sub">v1.0.0 Engineering Workbench</div>
+            </div>
+        </div>
+
+        <nav class="crs-nav" aria-label="CRS Laboratories">
+            <button class="nav-btn active" data-lab="transmission" onclick="switchLab('transmission')">
+                <span class="nav-num">1</span><span>Transmission Lab</span>
+            </button>
+            <button class="nav-btn" data-lab="coding" onclick="switchLab('coding')">
+                <span class="nav-num">2</span><span>Coding Theory Lab</span>
+            </button>
+            <button class="nav-btn" data-lab="channel" onclick="switchLab('channel')">
+                <span class="nav-num">3</span><span>Channel Lab</span>
+            </button>
+            <button class="nav-btn" data-lab="arq" onclick="switchLab('arq')">
+                <span class="nav-num">4</span><span>Reliable ARQ Lab</span>
+            </button>
+            <button class="nav-btn" data-lab="experiments" onclick="switchLab('experiments')">
+                <span class="nav-num">5</span><span>Experiment Lab</span>
+            </button>
+            <button class="nav-btn" data-lab="traffic" onclick="switchLab('traffic')">
+                <span class="nav-num">6</span><span>Packet Analysis Lab</span>
+            </button>
+            <button class="nav-btn" data-lab="integrity" onclick="switchLab('integrity')">
+                <span class="nav-num">7</span><span>Integrity Lab</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-note">
+            <strong>Local Simulation Only</strong>
+            <p>Bit-level &amp; protocol-level simulator. Offline PCAP inspection only; no live capture or transmission.</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="crs-main">
+        <header class="crs-header">
+            <div>
+                <h1 id="lab-title">1. Transmission Laboratory</h1>
+                <p id="lab-subtitle">Encode payloads, corrupt complete frames across channels, inspect isolated receiver observations separately from ground-truth evaluation, and run fair comparisons (Regimes A–D).</p>
+            </div>
+            <div class="header-meta">
+                <span class="pill" id="session-count-pill">Session runs: 0</span>
+            </div>
+        </header>
+
+        <main class="crs-content">
+            <!-- ========================================================== -->
+            <!-- LAB 1: TRANSMISSION LABORATORY                             -->
+            <!-- ========================================================== -->
+            <section id="lab-transmission" class="lab-panel active">
+                <div class="grid-2">
+                    <div class="card">
+                        <h2>Payload &amp; Algorithm Configuration</h2>
+                        <div class="form-row">
+                            <label for="tx-input-mode">Input Mode</label>
+                            <select id="tx-input-mode">
+                                <option value="binary">Binary Bits ('0'/'1')</option>
+                                <option value="ascii">Strict 7-bit ASCII Text</option>
+                                <option value="utf8">Explicit UTF-8 Text</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="tx-payload">Payload</label>
+                            <input id="tx-payload" type="text" value="{{ default_data }}" placeholder="e.g. 1011011011001100">
+                            <div class="inline-actions">
+                                <button class="btn btn-sm btn-outline" type="button" onclick="setRandomBits('tx-payload', 16)">Random 16b</button>
+                                <button class="btn btn-sm btn-outline" type="button" onclick="setRandomBits('tx-payload', 32)">Random 32b</button>
+                                <button class="btn btn-sm btn-outline" type="button" onclick="document.getElementById('tx-input-mode').value='binary';document.getElementById('tx-payload').value='1011'">Hamming Vec (1011)</button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label for="tx-algorithm">Error-Control Algorithm</label>
+                            <select id="tx-algorithm" onchange="updateAlgParamUI()">
+                                <option value="vrc">VRC (Vertical Redundancy Check / Parity)</option>
+                                <option value="lrc">LRC (Longitudinal Column Parity)</option>
+                                <option value="two_dim_parity">2D Rectangular Parity (Product Code, d_min=4)</option>
+                                <option value="internet_checksum">Internet Checksum (16-bit RFC 1071)</option>
+                                <option value="crc_edu" selected>Educational CRC (GF(2) Polynomial Division)</option>
+                                <option value="crc_std">Standardized CRC (CRC-8/16/32 Parameterized)</option>
+                                <option value="hamming74">Hamming (7,4) FEC (d_min=3)</option>
+                                <option value="secded">Extended Hamming (8,4) SECDED (d_min=4)</option>
+                            </select>
+                        </div>
+                        <div class="form-row" id="tx-alg-param-box">
+                            <label for="tx-alg-param">Algorithm Option</label>
+                            <select id="tx-alg-param"></select>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Channel Model Configuration</h2>
+                        <div class="form-row">
+                            <label for="tx-channel">Channel Model</label>
+                            <select id="tx-channel" onchange="updateChannelParamUI()">
+                                <option value="clean">Clean Channel (0 errors)</option>
+                                <option value="single" selected>Single-Bit Corruption</option>
+                                <option value="fixed_count">Fixed-Count Corruption (k distinct bits)</option>
+                                <option value="dense_burst">Dense Burst (100% contiguous span)</option>
+                                <option value="stochastic_burst">Stochastic Burst (endpoints + p_interior)</option>
+                                <option value="multiple_burst">Multiple Bursts</option>
+                                <option value="manual">Manual Bit Positions (0-based CSV)</option>
+                                <option value="bsc">Binary Symmetric Channel (BSC, p)</option>
+                                <option value="gilbert_elliott">Gilbert-Elliott Two-State Markov</option>
+                                <option value="erasure">Frame Erasure Channel</option>
+                            </select>
+                        </div>
+                        <div class="form-row" id="tx-ch-param-box">
+                            <label id="tx-ch-param-label" for="tx-ch-param">Channel Parameter</label>
+                            <input id="tx-ch-param" type="text" value="2" placeholder="Parameter value">
+                        </div>
+                        <div class="form-row">
+                            <label for="tx-seed">Deterministic Seed</label>
+                            <input id="tx-seed" type="number" value="42">
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" type="button" onclick="runTransmissionSim()">Run Transmission Simulation</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Result Output -->
+                <div id="tx-result-area" class="card hidden">
+                    <h2>Bit-Level Pipeline &amp; Strict Receiver / Evaluator Separation</h2>
+                    <div id="tx-bit-visual"></div>
+                    <div class="grid-2 mt-16">
+                        <div class="subcard receiver-box">
+                            <h3>Isolated Receiver Observation</h3>
+                            <p class="muted-sm">Inspects ONLY received wire bits and pre-negotiated parameters. Zero access to ground truth.</p>
+                            <div id="tx-receiver-panel"></div>
+                        </div>
+                        <div class="subcard evaluator-box">
+                            <h3>Independent Ground-Truth Evaluation</h3>
+                            <p class="muted-sm">Compares original payload, channel corruption mask, and receiver output.</p>
+                            <div id="tx-evaluator-panel"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fair Comparison Regimes A-D -->
+                <div class="card">
+                    <h2>Fair Algorithm Comparison (Regimes A, B, C, D)</h2>
+                    <div class="inline-controls">
+                        <label>Regime:
+                            <select id="cmp-regime">
+                                <option value="regime_a_payload_targeted">Regime A: Payload-Targeted (mapped logical bits)</option>
+                                <option value="regime_b_complete_codeword" selected>Regime B: Complete-Codeword (all bits exposed)</option>
+                                <option value="regime_c_fixed_weight">Regime C: Fixed-Weight (exact k flips/codeword)</option>
+                                <option value="regime_d_equal_resource">Regime D: Equal-Resource (fixed bit budget)</option>
+                            </select>
+                        </label>
+                        <label>Channel:
+                            <select id="cmp-channel">
+                                <option value="fixed_count">Fixed Count (k)</option>
+                                <option value="bsc">BSC (p)</option>
+                                <option value="stochastic_burst">Stochastic Burst (L)</option>
+                            </select>
+                        </label>
+                        <label>Param (k / p / L): <input id="cmp-param" type="text" value="2" style="width:90px;"></label>
+                        <label>Budget (Regime D): <input id="cmp-budget" type="number" value="1024" style="width:90px;"></label>
+                        <button class="btn btn-primary" type="button" onclick="runFairComparison()">Compare All 8 Algorithms</button>
+                    </div>
+                    <div id="cmp-output" class="mt-16"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- LAB 2: CODING THEORY LABORATORY                            -->
+            <!-- ========================================================== -->
+            <section id="lab-coding" class="lab-panel">
+                <div class="card">
+                    <h2>Interactive Mathematical Execution Traces</h2>
+                    <div class="inline-controls">
+                        <label>Binary Payload: <input id="ct-payload" type="text" value="1101011011" style="width:200px;"></label>
+                        <label>Algorithm:
+                            <select id="ct-algorithm">
+                                <option value="vrc">VRC (Even Parity)</option>
+                                <option value="lrc">LRC (8-bit Column Parity)</option>
+                                <option value="two_dim_parity">2D Rectangular Parity Matrix</option>
+                                <option value="internet_checksum">Internet Checksum (16-bit RFC 1071)</option>
+                                <option value="crc_edu" selected>Educational CRC (GF(2) XOR Division)</option>
+                                <option value="crc_std">Standardized CRC-32/ISO-HDLC</option>
+                                <option value="hamming74">Hamming (7,4) Parity &amp; Positions</option>
+                                <option value="secded">Extended Hamming (8,4) SECDED</option>
+                            </select>
+                        </label>
+                        <label>CRC Gen / Preset: <input id="ct-extra" type="text" value="10011" style="width:150px;" placeholder="e.g. 10011 or CRC-16/IBM-3740"></label>
+                        <button class="btn btn-primary" type="button" onclick="runCodingTrace()">Generate Mathematical Trace</button>
+                    </div>
+                    <div id="ct-metrics" class="metric-strip mt-16"></div>
+                    <pre id="ct-trace-box" class="trace-pre mt-12">Click "Generate Mathematical Trace" to inspect step-by-step calculations.</pre>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- LAB 3: CHANNEL LABORATORY                                  -->
+            <!-- ========================================================== -->
+            <section id="lab-channel" class="lab-panel">
+                <div class="card">
+                    <h2>Stochastic Channel Simulator (BSC &amp; Gilbert–Elliott Markov Chain)</h2>
+                    <div class="inline-controls">
+                        <label>Model:
+                            <select id="ch-lab-type" onchange="toggleChannelLabFields()">
+                                <option value="gilbert_elliott" selected>Gilbert–Elliott (Two-State Markov)</option>
+                                <option value="bsc">Binary Symmetric Channel (BSC)</option>
+                            </select>
+                        </label>
+                        <label>Frame Bits: <input id="ch-lab-len" type="number" value="64" min="8" max="256" style="width:80px;"></label>
+                        <label>Frames: <input id="ch-lab-frames" type="number" value="30" min="1" max="200" style="width:80px;"></label>
+                        <label>Seed: <input id="ch-lab-seed" type="number" value="42" style="width:80px;"></label>
+                    </div>
+                    <div id="ch-ge-fields" class="inline-controls mt-12">
+                        <label>&alpha; (G&rarr;B): <input id="ch-alpha" type="number" step="0.01" value="0.05" style="width:80px;"></label>
+                        <label>&beta; (B&rarr;G): <input id="ch-beta" type="number" step="0.01" value="0.25" style="width:80px;"></label>
+                        <label>p_good: <input id="ch-pgood" type="number" step="0.001" value="0.002" style="width:80px;"></label>
+                        <label>p_bad: <input id="ch-pbad" type="number" step="0.01" value="0.30" style="width:80px;"></label>
+                    </div>
+                    <div id="ch-bsc-fields" class="inline-controls mt-12 hidden">
+                        <label>Crossover Probability p: <input id="ch-bsc-p" type="number" step="0.005" value="0.05" style="width:90px;"></label>
+                    </div>
+                    <div class="mt-12">
+                        <button class="btn btn-primary" type="button" onclick="runChannelLab()">Simulate Channel Behavior</button>
+                    </div>
+                    <div id="ch-lab-output" class="mt-16"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- LAB 4: RELIABLE COMMUNICATION LABORATORY (ARQ & STRATEGIES)-->
+            <!-- ========================================================== -->
+            <section id="lab-arq" class="lab-panel">
+                <div class="card">
+                    <h2>Stop-and-Wait ARQ Discrete-Event Simulator</h2>
+                    <div class="inline-controls">
+                        <label>Scenario:
+                            <select id="arq-scenario">
+                                <option value="clean">Clean Delivery (No Errors)</option>
+                                <option value="frame_corruption_retry" selected>Detected Frame Corruption &rarr; Retry</option>
+                                <option value="frame_loss">Frame Erasure (Timeout &rarr; Retransmit)</option>
+                                <option value="ack_loss_duplicate">ACK Loss &rarr; Duplicate Frame Suppressed</option>
+                                <option value="ack_corruption">Corrupted ACK Ignored &rarr; Retry</option>
+                                <option value="retry_exhaustion">Retry Exhaustion (Clean Failure)</option>
+                                <option value="stochastic">Stochastic BSC Forward Channel (p=0.01)</option>
+                            </select>
+                        </label>
+                        <label>Frames: <input id="arq-frames" type="number" value="4" min="1" max="20" style="width:70px;"></label>
+                        <label>Data Code:
+                            <select id="arq-alg">
+                                <option value="crc_std" selected>CRC-16/IBM-3740</option>
+                                <option value="secded">SECDED (8,4) Hybrid</option>
+                            </select>
+                        </label>
+                        <label>Max Retries: <input id="arq-retries" type="number" value="4" min="0" max="10" style="width:70px;"></label>
+                        <button class="btn btn-primary" type="button" onclick="runArqLab()">Run Discrete-Event ARQ</button>
+                    </div>
+                    <div id="arq-output" class="mt-16"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Reliability Strategy Comparison (Strategies A, B, C, D)</h2>
+                    <div class="inline-controls">
+                        <label>Forward Channel BSC p: <input id="strat-p" type="number" step="0.001" value="0.006" style="width:90px;"></label>
+                        <label>Payloads: <input id="strat-frames" type="number" value="15" min="5" max="40" style="width:80px;"></label>
+                        <label>Seed: <input id="strat-seed" type="number" value="42" style="width:80px;"></label>
+                        <button class="btn btn-primary" type="button" onclick="runStrategyComparison()">Compare Strategies A–D</button>
+                    </div>
+                    <div id="strat-output" class="mt-16"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- LAB 5: EXPERIMENT LABORATORY                               -->
+            <!-- ========================================================== -->
+            <section id="lab-experiments" class="lab-panel">
+                <div class="card">
+                    <h2>Reproducible Configuration-Driven Experiments</h2>
+                    <p class="muted-sm">Bounded web execution (max 250 trials/cell). Execute large research sweeps via CLI: <code>python main.py experiment --config experiments/configurations/research_suite.json --plots</code>.</p>
+                    <div class="inline-controls mt-12">
+                        <label>Configuration:
+                            <select id="exp-config-select">
+                                <option value="smoke_test.json">smoke_test.json (fast, 25 trials/cell)</option>
+                                <option value="standard_educational.json">standard_educational.json (200 trials/cell)</option>
+                            </select>
+                        </label>
+                        <label>Trials/Cell Override: <input id="exp-trials" type="number" value="25" min="5" max="200" style="width:80px;"></label>
+                        <label>Master Seed: <input id="exp-seed" type="number" value="202601" style="width:100px;"></label>
+                        <button class="btn btn-primary" type="button" onclick="runCrsExperiment()">Execute Reproducible Experiment</button>
+                    </div>
+                    <div id="exp-output" class="mt-16"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Preserved Historical Prototype Audit (Read-Only)</h2>
+                    <p class="muted-sm">Historical Semester 3 prototype files are preserved separately and audited honestly rather than overwritten.</p>
+                    <button class="btn btn-outline mt-12" type="button" onclick="loadHistoricalAudit()">Load Historical Provenance Audit</button>
+                    <div id="hist-audit-output" class="mt-16"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- LAB 6: PACKET ANALYSIS LABORATORY                          -->
+            <!-- ========================================================== -->
+            <section id="lab-traffic" class="lab-panel">
+                <div class="card">
+                    <h2>Offline PCAP / PCAPNG Inspection &amp; Independent RFC 1071 Checksum Audit</h2>
+                    <p class="muted-sm">Streaming reader (10 MB upload bound, 200 packets inspected). Independent RFC 1071 verification for IPv4, TCP, UDP, ICMPv4, and ICMPv6. Never performs live capture or packet transmission.</p>
+                    <div class="inline-controls mt-12">
+                        <button class="btn btn-primary" type="button" onclick="loadSamplePcap()">Load Synthetic Sample PCAP</button>
+                        <input id="pcap-file-input" type="file" accept=".pcap,.pcapng,.cap">
+                        <button class="btn btn-secondary" type="button" onclick="uploadPcapFile()">Upload &amp; Inspect</button>
+                        <button class="btn btn-outline" type="button" onclick="cleanupPcapUpload()">Clean Up Uploaded Capture</button>
+                    </div>
+                    <div id="pcap-summary" class="mt-12"></div>
+                    <div id="pcap-table-box" class="mt-12"></div>
+                    <div id="pcap-detail-box" class="mt-16 hidden"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- LAB 7: CRYPTOGRAPHIC INTEGRITY LABORATORY                  -->
+            <!-- ========================================================== -->
+            <section id="lab-integrity" class="lab-panel">
+                <div class="card">
+                    <h2>Error Detection vs Cryptographic Integrity &amp; Authentication</h2>
+                    <p class="muted-sm">Compares Parity, Internet Checksum, CRC-32/ISO-HDLC, SHA-256 (<code>hashlib</code>), and HMAC-SHA-256 (<code>hmac.compare_digest</code>) using ephemeral demonstration keys across 6 adversarial &amp; accidental scenarios.</p>
+                    <div class="grid-2 mt-12">
+                        <div class="form-row">
+                            <label for="int-msg">Original Synthetic Message</label>
+                            <input id="int-msg" type="text" value="Transfer $100 to Account #4021">
+                        </div>
+                        <div class="form-row">
+                            <label for="int-tampered">Adversarially Modified Message</label>
+                            <input id="int-tampered" type="text" value="Transfer $999 to Account #9999">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-12" type="button" onclick="runIntegrityLab()">Run All 6 Integrity Scenarios</button>
+                    <div id="int-output" class="mt-16"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

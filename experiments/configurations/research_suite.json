@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "crs_research_suite",
+  "description": "Large research-oriented configuration (1,000 trials/cell across 4 payload lengths, 8 algorithms, and 12 channels = 384,000 trials). Estimate workload before executing.",
+  "research_questions": ["RQ1", "RQ2", "RQ3", "RQ4", "RQ5", "RQ7", "RQ8", "RQ10"],
+  "comparison_regime": "regime_b_complete_codeword",
+  "payload_policy": "uniform_random",
+  "payload_lengths": [32, 64, 128, 256],
+  "trials": 1000,
+  "master_seed": 202699,
+  "output_dir": "experiments/results/crs_research_suite",
+  "algorithms": [
+    {"id": "vrc", "params": {"mode": "even"}},
+    {"id": "lrc", "params": {"block_size": 8}},
+    {"id": "two_dim_parity", "params": {"col_size": 8, "correction_mode": false}},
+    {"id": "internet_checksum", "params": {"word_size": 16}},
+    {"id": "crc_edu", "params": {"generator": "100000111"}},
+    {"id": "crc_std", "params": {"preset": "CRC-32/ISO-HDLC", "implementation": "table"}},
+    {"id": "hamming74", "params": {}},
+    {"id": "secded", "params": {}}
+  ],
+  "channels": [
+    {"type": "clean", "params": {}},
+    {"type": "fixed_count", "params": {"count": 1}},
+    {"type": "fixed_count", "params": {"count": 2}},
+    {"type": "fixed_count", "params": {"count": 3}},
+    {"type": "fixed_count", "params": {"count": 4}},
+    {"type": "fixed_count", "params": {"count": 6}},
+    {"type": "stochastic_burst", "params": {"burst_length": 4, "interior_prob": 0.5}},
+    {"type": "stochastic_burst", "params": {"burst_length": 8, "interior_prob": 0.5}},
+    {"type": "stochastic_burst", "params": {"burst_length": 16, "interior_prob": 0.5}},
+    {"type": "bsc", "params": {"p": 0.005}},
+    {"type": "bsc", "params": {"p": 0.02}},
+    {"type": "gilbert_elliott", "params": {"alpha": 0.05, "beta": 0.30, "p_good": 0.001, "p_bad": 0.25, "persist_state": true}}
+  ]
+}
